@@ -7,11 +7,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kalgsto/starfield-bat-file-syntax-highlighter.git"
+    "url": "https://github.com/RealFearTheReaper/starfield-bat-file-syntax-highlighter.git"
   },
-  "homepage": "https://github.com/kalgsto/starfield-bat-file-syntax-highlighter#readme",
+  "homepage": "https://github.com/RealFearTheReaper/starfield-bat-file-syntax-highlighter#readme",
   "bugs": {
-    "url": "https://github.com/kalgsto/starfield-bat-file-syntax-highlighter/issues"
+    "url": "https://github.com/RealFearTheReaper/starfield-bat-file-syntax-highlighter/issues"
   },
   "engines": {
     "vscode": "^1.80.0"

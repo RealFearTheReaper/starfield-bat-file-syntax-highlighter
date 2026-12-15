@@ -40,7 +40,7 @@ To enable highlighting on any `.txt` file outside those paths:
 
 ## Installation
 
-1. Download **`starfield-batch-1.0.1.vsix`** from the [Releases](https://github.com/kalgsto/starfield-bat-file-syntax-highlighter/releases) page.
+1. Download **`starfield-batch-1.0.1.vsix`** from the [Releases](https://github.com/RealFearTheReaper/starfield-bat-file-syntax-highlighter/releases) page.
 2. Open Visual Studio Code and go to the Extensions view (`Ctrl+Shift+X`).
 3. Click the `...` menu in the top-right corner of the Extensions panel and select **Install from VSIX...**.
 4. Choose the downloaded `starfield-batch-1.0.1.vsix` file.
