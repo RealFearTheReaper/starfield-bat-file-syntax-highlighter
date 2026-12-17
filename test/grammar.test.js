@@ -6,6 +6,7 @@ const path = require('node:path');
 const rootDir = path.join(__dirname, '..');
 const pkgRaw = fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8');
 const grammarRaw = fs.readFileSync(path.join(rootDir, 'starfield-batch.tmLanguage.json'), 'utf8');
+const readmeRaw = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
 const pkg = JSON.parse(pkgRaw);
 const grammar = JSON.parse(grammarRaw);
 
@@ -21,17 +22,21 @@ function globToRegex(glob) {
 test('package.json and TextMate grammar parse cleanly without raw.githubusercontent.com', () => {
     assert.equal(pkgRaw.includes('raw.githubusercontent.com'), false);
     assert.equal(grammarRaw.includes('raw.githubusercontent.com'), false);
-    assert.equal(pkg.version, '1.0.1');
+    assert.equal(pkg.version, '1.0.2');
+    assert.equal(pkg.author, 'FearTheReaper');
     assert.equal(pkg.license, 'MIT');
     assert.equal(grammar.scopeName, 'source.starfield-batch');
 });
 
-test('all TextMate grammar regexes compile and ref-commands precedes commands', () => {
+test('all TextMate grammar regexes compile and ref-commands precedes strings and commands', () => {
     const includes = grammar.patterns.map(p => p.include);
     const refIdx = includes.indexOf('#ref-commands');
+    const strIdx = includes.indexOf('#strings');
     const cmdIdx = includes.indexOf('#commands');
     assert.ok(refIdx !== -1, 'Expected #ref-commands in patterns');
+    assert.ok(strIdx !== -1, 'Expected #strings in patterns');
     assert.ok(cmdIdx !== -1, 'Expected #commands in patterns');
+    assert.ok(refIdx < strIdx, 'Expected #ref-commands before #strings');
     assert.ok(refIdx < cmdIdx, 'Expected #ref-commands before #commands');
 
     for (const [name, rule] of Object.entries(grammar.repository)) {
@@ -54,11 +59,13 @@ test('all TextMate grammar regexes compile and ref-commands precedes commands', 
     }
 });
 
-test('grammar rules capture FormID ref targets, named commands, INI settings, and comments', () => {
+test('grammar rules capture FormID ref targets, quoted targets, Papyrus cgf calls, INI settings, and comments', () => {
     const refRe = new RegExp(grammar.repository['ref-commands'].match);
     const cmdRe = new RegExp(grammar.repository.commands.match);
     const iniRe = new RegExp(grammar.repository['ini-settings'].match);
     const commentRe = new RegExp(grammar.repository.comments.match);
+    const cgfRe = new RegExp(grammar.repository.strings.patterns[0].match);
+    const stringEndRe = new RegExp(grammar.repository.strings.end);
 
     const m1 = refRe.exec('00000014.additem 0000000F 5000');
     assert.ok(m1);
@@ -80,12 +87,36 @@ test('grammar rules capture FormID ref targets, named commands, INI settings, an
     assert.equal(m4[1], '0xFE000801');
     assert.equal(m4[2], 'moveto');
 
+    const m5 = refRe.exec('"0001C21C".addtofaction 0001C21C 1');
+    assert.ok(m5);
+    assert.equal(m5[1], '0001C21C');
+    assert.equal(m5[2], 'addtofaction');
+
+    const m6 = refRe.exec('  "0xFE000801".moveto player');
+    assert.ok(m6);
+    assert.equal(m6[1], '0xFE000801');
+    assert.equal(m6[2], 'moveto');
+
     assert.equal(refRe.exec('player.additem 0000000F 100'), null);
 
     const c1 = cmdRe.exec('player.additem 0000000F 100');
     assert.ok(c1);
     assert.equal(c1[1], 'player');
     assert.equal(c1[2], 'additem');
+
+    const cgf1 = cgfRe.exec('Game.AddToAvailableCrew');
+    assert.ok(cgf1);
+    assert.equal(cgf1[1], 'Game');
+    assert.equal(cgf1[2], 'AddToAvailableCrew');
+
+    const cgf2 = cgfRe.exec('DarkStar:TGO:Helper.Run');
+    assert.ok(cgf2);
+    assert.equal(cgf2[1], 'DarkStar:TGO:Helper');
+    assert.equal(cgf2[2], 'Run');
+
+    assert.equal(grammar.repository.strings.end, '"|$');
+    assert.equal(stringEndRe.test('"'), true);
+    assert.equal(stringEndRe.test('unclosed string'), true);
 
     const iniMatch = iniRe.exec('setgs fJumpHeightMin 120');
     assert.ok(iniMatch);
@@ -99,6 +130,7 @@ test('grammar rules capture FormID ref targets, named commands, INI settings, an
 test('activation triggers match Steam/Xbox batch roots and reject AppData/Local/Starfield/Plugins.txt', () => {
     const lang = pkg.contributes.languages[0];
     assert.ok(lang.extensions.includes('.sfbat'));
+    assert.equal(lang.firstLine.includes('(?i:'), false);
 
     const matchers = lang.filenamePatterns.map(globToRegex);
     const matchesAny = filePath => matchers.some(re => re.test(filePath));
@@ -118,4 +150,23 @@ test('activation triggers match Steam/Xbox batch roots and reject AppData/Local/
     assert.equal(firstLineRe.test('# SFBAT setup'), true);
     assert.equal(firstLineRe.test('; Console Batch'), true);
     assert.equal(firstLineRe.test('# This file is used by Starfield'), false);
+});
+
+test('README.md uses 2x PNG banners without SVG links and banner PNGs are valid', () => {
+    assert.equal(/\.svg\b/i.test(readmeRaw), false);
+    assert.ok(readmeRaw.includes('assets/syntax-dark.png'));
+    assert.ok(readmeRaw.includes('assets/syntax-light.png'));
+    assert.ok(readmeRaw.includes(`starfield-batch-${pkg.version}.vsix`));
+
+    const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    for (const rel of ['assets/syntax-dark.png', 'assets/syntax-light.png']) {
+        const buf = fs.readFileSync(path.join(rootDir, rel));
+        assert.ok(buf.length > 24, `Expected ${rel} to contain PNG header`);
+        assert.equal(buf.subarray(0, 8).equals(pngMagic), true, `Invalid PNG magic bytes in ${rel}`);
+        assert.equal(buf.readUInt32BE(16), 2400, `Expected 2400px width in ${rel}`);
+        assert.equal(buf.readUInt32BE(20), 496, `Expected 496px height in ${rel}`);
+    }
+
+    assert.equal(fs.existsSync(path.join(rootDir, 'assets/syntax-dark.svg')), false);
+    assert.equal(fs.existsSync(path.join(rootDir, 'assets/syntax-light.svg')), false);
 });
