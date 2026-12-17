@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.0.2] - 2026-12-17
+
+### Added
+- Added 2x Retina adaptive dark/light PNG banner assets (`assets/syntax-dark.png`, `assets/syntax-light.png`) replacing SVG banners to unblock `@vscode/vsce` packaging.
+- Added `test/verifyVsix.js` VSIX archive verifier, `AGENTS.md`, and 3-OS Node 24 GitHub Actions CI (`.github/workflows/ci.yml`).
+
+### Changed
+- Added `"author": "FearTheReaper"` to `package.json` and expanded `.vscodeignore` to exclude `.vscode/**`, `AGENTS.md`, `DESIGN.md`, and `assets/*.svg`.
+- Updated `README.md` banner links to `.png` assets and installation instructions to `starfield-batch-1.0.2.vsix`.
+
+### Fixed
+- Replaced the ES2025 `(?i:...)` inline modifier in `package.json` `firstLine` with a portable case-insensitive character-class pattern compatible with Node `< 23` and Oniguruma.
+- Hardened `starfield-batch.tmLanguage.json` with single-line string newline termination (`"\"|$"`), colon-namespaced Papyrus `cgf` class matching, optional quotes around FormID reference targets, and `#ref-commands` precedence ahead of `#strings`.
+
 ## [v1.0.1] - 2026-11-30
 
 ### Added

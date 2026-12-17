@@ -1,3 +1,7 @@
+.vscode/**
+AGENTS.md
+DESIGN.md
+assets/*.svg
 test/**
 .github/**
 .gitignore

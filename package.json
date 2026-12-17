@@ -1,9 +1,10 @@
 {
   "name": "starfield-batch",
   "publisher": "fearthereaper",
+  "author": "FearTheReaper",
   "displayName": "Starfield Batch Script",
   "description": "Syntax highlighting for Starfield console batch files",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -50,7 +51,7 @@
           "**/Starfield/bats/*.txt",
           "**/starfield-bats/*.txt"
         ],
-        "firstLine": "^\\s*[;#]\\s*(?i:starfield|sfbat|console\\s+batch)",
+        "firstLine": "^\\s*[;#]\\s*(?:[Ss][Tt][Aa][Rr][Ff][Ii][Ee][Ll][Dd]|[Ss][Ff][Bb][Aa][Tt]|[Cc][Oo][Nn][Ss][Oo][Ll][Ee]\\s+[Bb][Aa][Tt][Cc][Hh])",
         "configuration": "./language-configuration.json"
       }
     ],
